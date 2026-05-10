@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Kosta — 18 Ans</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400;1,700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#06070E;--surface:#0C0E1C;--card:#111325;--border:#1C1F3A;
+  --gold:#D4A843;--gg:rgba(212,168,67,0.12);--gl:#ECC76A;--gd:rgba(212,168,67,0.35);
+  --cream:#EBE4D3;--muted:#55596E;--dim:#8B8A99;--white:#F0E8D8;
+  --ok:#4BA882;--okb:rgba(75,168,130,0.1);--ko:#C95A6A;--kob:rgba(201,90,106,0.1);
+}
+html,body{height:100%}
+body{overflow:hidden;font-family:'DM Sans',system-ui,sans-serif;background:var(--bg);color:var(--white);-webkit-font-smoothing:antialiased}
+canvas#bg{position:fixed;inset:0;z-index:0;pointer-events:none}
+#app{position:relative;z-index:1;height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;align-items:center}
+
+/* SCREENS */
+.sc{width:100%;max-width:430px;min-height:100svh;padding:40px 22px 60px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;opacity:0;transform:translateY(14px);transition:opacity .32s ease,transform .32s ease}
+.sc.on{opacity:1;transform:none}
+.sc-top{justify-content:flex-start;padding-top:44px}
+
+/* TYPE */
+.hero{font-family:'Playfair Display',serif;font-size:clamp(3rem,9vw,3.8rem);font-weight:700;color:var(--gold);text-align:center;line-height:1.05;letter-spacing:-.02em}
+.ttl{font-family:'Playfair Display',serif;font-size:clamp(1.4rem,5vw,1.8rem);font-weight:700;color:var(--white);text-align:center}
+.sub{color:var(--dim);font-size:.875rem;line-height:1.6;text-align:center}
+.lbl{font-size:.67rem;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);font-weight:600;text-align:center}
+.rule{width:54px;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.badge{display:inline-flex;align-items:center;background:var(--gg);border:1px solid var(--gd);border-radius:100px;padding:5px 14px;font-size:.67rem;font-weight:600;color:var(--gl);letter-spacing:.08em;text-transform:uppercase}
+
+/* UI */
+.prog{width:100%;height:2px;background:var(--border);border-radius:2px;overflow:hidden}
+.prog-f{height:100%;background:var(--gold);border-radius:2px;transition:width .55s ease}
+.card{width:100%;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;padding:15px 22px;border:none;border-radius:12px;font-family:'DM Sans',sans-serif;font-size:.95rem;font-weight:600;cursor:pointer;transition:all .18s;text-align:center;line-height:1.3}
+.gold{background:var(--gold);color:#06070E}.gold:active{transform:scale(.97);opacity:.88}
+.out{background:transparent;border:1.5px solid var(--border);color:var(--white)}.out:active{background:var(--card)}
+
+/* CHARACTER */
+.cprev{display:flex;justify-content:center;background:var(--card);border:1px solid var(--border);border-radius:20px;padding:22px;width:100%}
+.cfg{width:100%;display:flex;flex-direction:column;gap:9px}
+.cgl{font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.cgo{display:flex;gap:9px;flex-wrap:wrap}
+.sw{width:31px;height:31px;border-radius:50%;cursor:pointer;border:3px solid transparent;transition:all .18s;flex-shrink:0}
+.sw.sel{border-color:var(--white);transform:scale(1.12);box-shadow:0 0 0 2px var(--gold)}
+.pill{padding:7px 15px;border-radius:100px;border:1.5px solid var(--border);background:transparent;color:var(--dim);font-size:.79rem;font-weight:500;cursor:pointer;transition:all .18s;font-family:'DM Sans',sans-serif}
+.pill.sel{border-color:var(--gold);color:var(--gl);background:var(--gg)}
+.pill:active{transform:scale(.95)}
+
+/* QUESTIONS */
+.qt{font-size:1rem;font-weight:500;line-height:1.55;text-align:center;color:var(--white)}
+.ans{display:flex;flex-direction:column;gap:9px;width:100%}
+.ab{background:var(--card);border:1.5px solid var(--border);border-radius:12px;padding:13px 15px;text-align:left;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:.875rem;color:var(--white);transition:all .18s;display:flex;align-items:center;gap:11px;line-height:1.4}
+.ab:active{transform:scale(.98)}
+.ab.ok{border-color:var(--ok);background:var(--okb);color:var(--ok);cursor:default}
+.ab.ko{border-color:var(--ko);background:var(--kob);color:var(--ko);cursor:default}
+.ab.off{cursor:default;opacity:.55}
+.al{width:26px;height:26px;border-radius:50%;background:var(--border);display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:700;flex-shrink:0;color:var(--dim)}
+.ab.ok .al{background:var(--ok);color:#06070E}.ab.ko .al{background:var(--ko);color:#06070E}
+.ti{width:100%;padding:14px 16px;background:var(--card);border:1.5px solid var(--border);border-radius:12px;color:var(--white);font-family:'DM Sans',sans-serif;font-size:1rem;outline:none;transition:border-color .2s,background .2s;-webkit-appearance:none}
+.ti:focus{border-color:var(--gd)}.ti.ok{border-color:var(--ok);background:var(--okb)}.ti.ko{border-color:var(--ko);background:var(--kob)}
+.hint{font-size:.77rem;color:var(--muted);text-align:center;font-style:italic}
+.att{font-size:.75rem;text-align:center;min-height:18px;transition:color .2s}
+.dots{display:flex;gap:6px;justify-content:center}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--border);transition:background .3s}
+.dot.ok{background:var(--ok)}.dot.ko{background:var(--ko)}.dot.cur{background:var(--gold)}
+
+/* STORY - NO overflow:hidden so text never clips */
+.story-sc{width:100%;max-width:430px;padding:44px 22px 64px;display:flex;flex-direction:column;align-items:center;gap:22px;opacity:0;transform:translateY(14px);transition:opacity .32s ease,transform .32s ease}
+.story-sc.on{opacity:1;transform:none}
+.sw-card{width:100%;background:linear-gradient(140deg,var(--card),var(--surface));border:1px solid var(--gd);border-radius:20px;padding:26px 22px;position:relative}
+.sw-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;border-radius:20px 20px 0 0;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.s-once{font-family:'Playfair Display',serif;font-style:italic;font-size:.83rem;color:var(--gl);margin-bottom:14px}
+.s-text{font-size:.875rem;line-height:1.85;color:var(--cream)}
+.s-para{margin-bottom:14px}
+.s-para:last-child{margin-bottom:0}
+.s-punch{font-family:'Playfair Display',serif;font-style:italic;font-size:.86rem;color:var(--gold);border-top:1px solid var(--border);padding-top:15px;margin-top:18px;line-height:1.55}
+
+/* FINAL */
+.letter{width:100%;background:var(--card);border:1px solid var(--border);border-radius:20px;padding:26px 22px;font-size:.875rem;line-height:1.85;color:var(--cream);white-space:pre-line}
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+<div id="app"><div style="height:100svh;display:flex;align-items:center;justify-content:center;color:var(--gold);font-family:'Playfair Display',serif;font-style:italic">Chargement…</div></div>
+<script>
+// ── CHARACTER ────────────────────────────────────────────────
+let CC={hair:'brun',style:'court',build:'normal',outfit:'casual'};
+function buildSVG(c){
+  const hc={blond:'#F0C040',brun:'#7A4A30',noir:'#1A1A1A',roux:'#C05A18',gris:'#909090'}[c.hair];
+  const ot={casual:'#4A7FBD',sportif:'#C94040',smart:'#1F3A5F'}[c.outfit];
+  const op={casual:'#2A3A6F',sportif:'#222222',smart:'#0F1E30'}[c.outfit];
+  const bw={slim:40,normal:50,costaud:64}[c.build];
+  const bx=Math.floor((100-bw)/2),lw=Math.floor((bw-10)/2);
+  const l1=bx+4,l2=bx+4+lw+3,sk='#E8C098';
+  let h='';
+  if(c.style==='court')h=`<ellipse cx="50" cy="30" rx="26" ry="18" fill="${hc}"/>`;
+  else if(c.style==='long')h=`<ellipse cx="50" cy="28" rx="26" ry="20" fill="${hc}"/><rect x="24" y="36" width="9" height="44" rx="4" fill="${hc}"/><rect x="67" y="36" width="9" height="44" rx="4" fill="${hc}"/>`;
+  else h=`<ellipse cx="50" cy="25" rx="28" ry="22" fill="${hc}"/><circle cx="33" cy="29" r="11" fill="${hc}"/><circle cx="67" cy="29" r="11" fill="${hc}"/><circle cx="44" cy="19" r="10" fill="${hc}"/><circle cx="56" cy="19" r="10" fill="${hc}"/>`;
+  return `<svg width="110" height="185" viewBox="0 0 100 182" xmlns="http://www.w3.org/2000/svg">
+    ${h}
+    <ellipse cx="50" cy="50" rx="24" ry="26" fill="${sk}"/>
+    <circle cx="43" cy="48" r="2.5" fill="#2A1A0A"/><circle cx="57" cy="48" r="2.5" fill="#2A1A0A"/>
+    <path d="M44 61 Q50 67 56 61" stroke="#C07840" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <rect x="43" y="74" width="14" height="12" fill="${sk}"/>
+    <rect x="${bx}" y="84" width="${bw}" height="50" rx="10" fill="${ot}"/>
+    <rect x="${bx-19}" y="86" width="21" height="13" rx="6" fill="${ot}"/>
+    <rect x="${bx+bw-2}" y="86" width="21" height="13" rx="6" fill="${ot}"/>
+    <rect x="${l1}" y="131" width="${lw}" height="40" rx="7" fill="${op}"/>
+    <rect x="${l2}" y="131" width="${lw}" height="40" rx="7" fill="${op}"/>
+    <ellipse cx="${l1+Math.floor(lw/2)}" cy="173" rx="${Math.floor(lw/2)+3}" ry="5" fill="#0A0A0A"/>
+    <ellipse cx="${l2+Math.floor(lw/2)}" cy="173" rx="${Math.floor(lw/2)+3}" ry="5" fill="#0A0A0A"/>
+  </svg>`;
+}
+
+// ── TEXT CHECK ───────────────────────────────────────────────
+function norm(s){return s.toLowerCase().trim().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9\s]/g,'').replace(/\s+/g,' ').trim();}
+function checkTxt(input,accepted){const n=norm(input);if(!n)return false;return accepted.some(a=>{const na=norm(a);return n===na||n.includes(na)||na.includes(n);});}
+
+// ── DATA ─────────────────────────────────────────────────────
+const CHAPTERS=[
+  {id:1,title:'Les Bases',sub:'Tu te crois prêt ? On commence tranquillement.',icon:'🌍',qs:[
+    {type:'mcq',t:'Quand il arrive dans un nouveau pays, quelle est la toute première chose que Kosta consulte ?',as:['Les restos du coin','Les itinéraires de bus et transports locaux','La météo','Les spots de tennis'],c:1},
+    {type:'mcq',t:'Parmi ces aliments, lequel Kosta refuserait catégoriquement dans son assiette ?',as:['Pizza margherita','Sushis','Souvlaki grillé','Pâtes carbonara'],c:1},
+    {type:'text',t:'Depuis presque combien d\'années joue-t-il au tennis ?',accept:['7','sept','presque 7','6','six']},
+    {type:'mcq',t:'Avant le tennis, Kosta pratiquait un autre sport pendant quelques années. Lequel ?',as:['Football','Basketball','Karaté','Natation'],c:2},
+    {type:'mcq',t:'Kosta a créé quelque chose de très sérieux qu\'il n\'a jamais vraiment lancé. Quoi ?',as:['Un générateur d\'itinéraires automatiques','Un compte Instagram de voyages','Un site d\'agence de voyage','Un forum de fans de tennis'],c:2}
+  ]},
+  {id:2,title:'Le Vrai Kosta',sub:'On rentre dans le vif du sujet. Tu te connais vraiment ?',icon:'🔍',qs:[
+    {type:'text',t:'Quand maman demande à Kosta de faire quelque chose, il lui répond quoi ? (en lettres latines)',accept:['ase mas re mana','ase mana','asemas re mana','mana','ase re mana']},
+    {type:'text',t:'Quand il veut quelque chose vu sur internet, il envoie une photo à papa avec quel message ?',accept:['to thelo','thelo','θελω']},
+    {type:'mcq',t:'Vrai ou faux : Kosta reconnaît facilement ses torts et s\'excuse volontiers.',as:['Vrai, il est très mature là-dessus','FAUX — et c\'est un euphémisme'],c:1},
+    {type:'mcq',t:'Les blagues (souvent pourries) de Kosta ressemblent surtout à celles de…',as:['Sa mère','Son père','Jacob','Il est le maître de son propre genre'],c:1}
+  ]},
+  {id:3,title:'Son Entourage',sub:'Des portraits. Des prénoms. À toi de les retrouver.',icon:'👥',qs:[
+    {type:'text',t:'Comment s\'appelle la meilleure amie de Kosta en ce moment, celle qui vit à Athènes et qui a organisé ce cahier ?',accept:['melina','mélina']},
+    {type:'mcq',t:'"Rencontré en 2020 à Prague, il a un lien indirect avec la famille de Kosta. Amitié intense, parfois houleuse, mais finalement solide."',as:['Adonis','Jacob','Un pote de tennis','Un ami d\'ambassade'],c:1},
+    {type:'text',t:'Comment s\'appelle l\'amie que Kosta connaît depuis une île grecque, depuis qu\'ils sont tout petits ?',accept:['irini','eirini','eirene']},
+    {type:'mcq',t:'"Libanaise elle aussi. Première à vérifier le nombre d\'étoiles avant même de confirmer sa venue. Ne transige pas sur le standing."',as:['Melina','Irini','Laure','Une influenceuse voyages'],c:2},
+    {type:'mcq',t:'"Son prénom sonne comme celui d\'un dieu grec. Il fait partie de l\'entourage de Kosta."',as:['Zeus','Apollon','Adonis','Hermès'],c:2},
+    {type:'text',t:'Et pour finir ce chapitre — qui est la meilleure personne au monde ?',accept:['myrsini','myrso','myrsine','μυρσινη']}
+  ]}
+];
+
+// storyIdx: 0 = avant ch1, 1 = après ch1, 2 = après ch2, 3 = après ch3
+const STORIES=[
+  {em:'🎫',title:'Le Billet Prophétique',
+   once:'Il était une fois une grande sœur en mission sentimentale d\'une importance capitale.',
+   paras:[
+    'L\'objectif : regagner le cœur d\'un certain Raphaël, quelque part entre Prague et Paris. Le plan : un Flixbus. L\'exécuteur désigné : Kosta — expert reconnu, jamais en défaut, connaisseur de chaque correspondance entre deux pays européens.',
+    'Il chercha. Il compara. Il optimisa. Il régla.',
+    'Pendant ce temps, Raphaël décidait qu\'il ne voulait finalement pas qu\'elle vienne. Il proposa de la rembourser. Elle alla consulter son billet pour l\'annuler.',
+    'C\'est là que tout se révéla. Le billet existait. Il était payé. Il était parfaitement réservé… pour exactement un an plus tard.',
+    'Sa sœur resta un moment à fixer l\'écran. C\'était la première — et à ce jour unique — erreur de Kosta en matière de transport dans toute l\'histoire de sa vie. On ne saura jamais si c\'était un bug, un malentendu, ou si l\'univers avait décidé d\'utiliser son petit frère comme instrument du destin pour lui éviter une mauvaise décision.'
+   ],
+   punch:'« Ce qu\'on sait avec certitude : même si Raphaël avait dit oui, le bus n\'aurait pas attendu. »'},
+  {em:'🕵️',title:'Mission Infiltration',
+   once:'Il était une fois un agent double de 17 ans, assis en cours, téléphone soigneusement dissimulé sous la table.',
+   paras:[
+    'La mission : se faire passer pour sa sœur dans un Slack professionnel. La cible : une manager française. Le niveau de risque : élevé des deux côtés — se faire griller par la manager, ET se faire griller par le prof.',
+    'Il commença par l\'étape la plus critique : l\'analyse de style. Il remonta les conversations une par une, absorbant les tournures de phrases, le rythme des réponses, le niveau exact de ponctuation de sa sœur. Puis il rédigea. Trop formel — supprimer. Trop relax — recommencer. Trente minutes pour un seul message. Zéro droit à l\'erreur.',
+    'Il mentionna Constantin — le designer 3D. Un prénom qu\'il n\'avait probablement jamais prononcé de sa vie, sorti de nulle part avec une précision confondante.',
+    'La manager répondit normalement. Aucune alerte. Aucun soupçon.',
+    'Quand sa sœur atterrit à Paris et relut les échanges, elle découvrit qu\'il avait non seulement géré la situation — il l\'avait gérée mieux qu\'elle-même ne l\'aurait fait.'
+   ],
+   punch:'« Kosta était en cours. Il avait des devoirs en retard. Il avait aussi, visiblement, un avenir dans le renseignement. »'},
+  {em:'🚋',title:'L\'Affaire des Amendes',
+   once:'Il était une fois une grande sœur qui avait décidé, en toute lucidité, que les tickets de tram étaient des suggestions.',
+   paras:[
+    'En classe de première, les budgets sont serrés. Les principes, eux, l\'étaient un peu moins. Elle fraudait donc avec constance, avec méthode, et avec une excuse juridiquement approximative : son père travaillait à l\'ambassade. Les amendes ne s\'appliquaient pas. Elle n\'avait pas vérifié cette information dans les détails.',
+    'Les amendes arrivèrent quand même. Deux, peut-être trois. Elles devaient disparaître.',
+    'C\'est là qu\'intervint Kosta — lui qui payait son abonnement chaque mois, lui qui connaissait chaque ligne et chaque tarif de la ville — il cacha les preuves dans sa chambre. Complice parfait, sans avoir commis le moindre délit.',
+    'Un jour, leur mère arriva exactement au mauvais moment. Les deux suspects adoptèrent l\'expression universelle de l\'innocence totale, et s\'en sortirent.',
+    'L\'affaire sembla classée. Un an passa. Puis le téléphone du père sonna. Son ancien bureau, à Prague. Des amendes. À son nom. Correspondant à des trajets effectués par quelqu\'un d\'autre.',
+    'Les deux enfants, interrogés séparément et ensemble, répondirent à l\'unisson, avec une conviction remarquable :'
+   ],
+   punch:'« Mais non, on avait payé. »'},
+  {em:'🏠',title:'Les 100 Xares',
+   once:'Il était une fois une négociation de haut niveau dans un appartement de Moscou.',
+   paras:[
+    'L\'objet du litige : la grande chambre du prochain appartement familial, à Prague. La grande sœur invoqua son droit d\'aînesse. Le petit frère résista. Un accord fut trouvé : elle prendrait la grande chambre, en échange de cent xares. Cent faveurs. Une monnaie scellée par une promesse solennelle.',
+    'Kosta crut en ces xares comme on croit en quelque chose d\'important.',
+    'Pendant des mois — peut-être deux ans — il se présenta régulièrement, son circuit de petites voitures déployé sur le tapis-puzzle, avec la même proposition pleine d\'espoir : « Je prends un de mes cent. » Elle venait. S\'asseyait. Jouait dix minutes. Se levait. « Bon, c\'est bon. » « Mais c\'est tout ? »',
+    'Ce qu\'elle n\'avait pas vraiment compris à l\'époque : il n\'utilisait pas ses xares de façon stratégique. Il ne négociait pas. Il voulait juste jouer avec sa grande sœur — et comme elle disait non, c\'était le seul moyen qu\'il avait trouvé pour qu\'elle accepte. Il dépensait une faveur précieuse juste pour avoir dix minutes avec elle.',
+    'Il n\'a jamais eu ses 100 xares. Mais il a eu la grande chambre. Et peut-être que c\'était ça, la vraie faveur.'
+   ],
+   punch:'« Il lui reste encore 96 xares. Et rétrospectivement, il aurait pu les garder — il n\'avait pas besoin de les mériter. »'}
+];
+
+const LETTER=`Kosta,
+
+Tu viens de finir ce jeu. Je dois admettre que t'as mieux géré ça que certains billets de bus.
+
+18 ans. Je sais pas trop comment t'expliquer que ça me fait un truc bizarre de voir ça écrit. Dans ma tête t'as encore ton circuit de petites voitures et tes 100 xares que je t'ai jamais vraiment remboursés.
+
+T'es quelqu'un qui aide sans jamais le formuler. Qui gère sans jamais se plaindre. Qui fait le nonchalant mais qui serait là si on avait vraiment besoin.
+
+La vérité c'est que même quand je restais 10 minutes avec toi et tes petites voitures, c'était parce que t'étais toi. Et c'est toi le meilleur petit frère que j'aurais pu avoir.
+
+18 ans maintenant. Conquiers le monde — mais commence par organiser les transports.
+
+Ta sœur, qui te doit encore 96 xares ✈️`;
+
+// ── STATE ────────────────────────────────────────────────────
+// flow: intro → char → story(0) → chin(0) → q → story(1) → chin(1) → q → story(2) → chin(2) → q → story(3) → final
+let S={screen:'intro',si:0,ch:0,q:0,chAns:[],total:0,done:false};
+
+// ── BG ───────────────────────────────────────────────────────
+function initBg(){
+  const cv=document.getElementById('bg'),cx=cv.getContext('2d');
+  function draw(){
+    cv.width=innerWidth;cv.height=innerHeight;
+    const g=cx.createLinearGradient(0,0,0,cv.height);
+    g.addColorStop(0,'#06070E');g.addColorStop(1,'#080B18');
+    cx.fillStyle=g;cx.fillRect(0,0,cv.width,cv.height);
+    for(let i=0;i<90;i++){cx.beginPath();cx.arc(Math.random()*cv.width,Math.random()*cv.height,Math.random()*1.2,0,Math.PI*2);cx.fillStyle=`rgba(212,168,67,${.05+Math.random()*.27})`;cx.fill();}
+  }
+  draw();window.addEventListener('resize',draw);
+}
+
+function mk(t,c){const e=document.createElement(t);if(c)e.className=c;return e;}
+function go(screen,extra={}){Object.assign(S,{screen,...extra});render();}
+
+function render(){
+  const app=document.getElementById('app');
+  app.innerHTML='';app.scrollTop=0;
+  ({intro:rIntro,char:rChar,story:rStory,chin:rChIn,q:rQ,final:rFinal})[S.screen](app);
+  requestAnimationFrame(()=>{const el=app.querySelector('.sc,.story-sc');if(el)el.classList.add('on');});
+}
+
+// ── INTRO ────────────────────────────────────────────────────
+function rIntro(app){
+  const d=mk('div','sc');
+  d.innerHTML=`
+    <div style="display:flex;flex-direction:column;align-items:center;gap:10px">
+      <div style="font-size:2.8rem">✈️</div>
+      <div class="lbl">Un jeu signé sa sœur</div>
+      <div class="hero">Kosta<br>18 Ans</div>
+      <div class="rule" style="margin-top:6px"></div>
+    </div>
+    <p class="sub" style="max-width:270px">Tu penses te connaître ?<br>Ce jeu va vérifier ça.</p>
+    <div style="width:100%;display:flex;flex-direction:column;gap:10px">
+      <button class="btn gold" id="go">Commencer l'aventure →</button>
+      <p style="font-size:.67rem;color:var(--muted);text-align:center">3 chapitres · 4 histoires vraies · Bonne chance</p>
+    </div>`;
+  app.appendChild(d);
+  d.querySelector('#go').onclick=()=>go('char');
+}
+
+// ── CHARACTER ────────────────────────────────────────────────
+function rChar(app){
+  const d=mk('div','sc sc-top');d.style.gap='16px';
+  const hairs=[{id:'brun',hex:'#7A4A30'},{id:'noir',hex:'#1A1A1A'},{id:'blond',hex:'#F0C040'},{id:'roux',hex:'#C05A18'},{id:'gris',hex:'#909090'}];
+  d.innerHTML=`
+    <div style="display:flex;flex-direction:column;align-items:center;gap:8px;width:100%">
+      <div class="lbl">Avant de commencer</div>
+      <div class="ttl">Crée ton personnage</div>
+    </div>
+    <div class="cprev" id="prev">${buildSVG(CC)}</div>
+    <div style="width:100%;display:flex;flex-direction:column;gap:14px">
+      <div class="cfg"><div class="cgl">Cheveux</div><div class="cgo">${hairs.map(h=>`<div class="sw${CC.hair===h.id?' sel':''}" data-k="hair" data-v="${h.id}" style="background:${h.hex}"></div>`).join('')}</div></div>
+      <div class="cfg"><div class="cgl">Coupe</div><div class="cgo">${['court','long','bouclé'].map(s=>`<button class="pill${CC.style===s?' sel':''}" data-k="style" data-v="${s}">${s[0].toUpperCase()+s.slice(1)}</button>`).join('')}</div></div>
+      <div class="cfg"><div class="cgl">Corpulence</div><div class="cgo">${['slim','normal','costaud'].map(s=>`<button class="pill${CC.build===s?' sel':''}" data-k="build" data-v="${s}">${s[0].toUpperCase()+s.slice(1)}</button>`).join('')}</div></div>
+      <div class="cfg"><div class="cgl">Style</div><div class="cgo">${['casual','sportif','smart'].map(s=>`<button class="pill${CC.outfit===s?' sel':''}" data-k="outfit" data-v="${s}">${s[0].toUpperCase()+s.slice(1)}</button>`).join('')}</div></div>
+    </div>
+    <button class="btn gold" id="ok">C'est lui — On commence !</button>`;
+  app.appendChild(d);
+  d.querySelectorAll('.sw,.pill').forEach(el=>{
+    el.onclick=()=>{
+      const k=el.dataset.k,v=el.dataset.v;CC[k]=v;
+      d.querySelectorAll(`[data-k="${k}"]`).forEach(e=>e.classList.remove('sel'));
+      el.classList.add('sel');
+      document.getElementById('prev').innerHTML=buildSVG(CC);
+    };
+  });
+  d.querySelector('#ok').onclick=()=>go('story',{si:0,chAns:[],total:0});
+}
+
+// ── STORY ────────────────────────────────────────────────────
+function rStory(app){
+  const s=STORIES[S.si];
+  const isFirst=S.si===0;
+  const isLast=S.si>=CHAPTERS.length; // si=3, CHAPTERS.length=3
+
+  let scoreHTML='';
+  if(!isFirst){
+    const sc=S.chAns.filter(Boolean).length,tot=S.chAns.length;
+    const msg=sc===tot?'⭐ Parfait !':sc>=Math.ceil(tot/2)?'👌 Bien joué':'😅 Presque…';
+    scoreHTML=`<div style="display:flex;flex-direction:column;align-items:center;gap:5px">
+      <div class="lbl">Chapitre ${S.ch} terminé</div>
+      <div style="font-size:.9rem;color:var(--gl);font-weight:500">${msg} — ${sc}/${tot}</div>
+    </div>`;
+  } else {
+    scoreHTML=`<div style="font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);text-align:center;font-weight:600">Première révélation</div>`;
+  }
+
+  const nextLabel=isLast?'Voir le message final →':`Chapitre ${S.si+1} : ${CHAPTERS[S.si].title} →`;
+
+  const d=mk('div','story-sc');
+  d.innerHTML=`
+    ${scoreHTML}
+    <div style="display:flex;flex-direction:column;align-items:center;gap:6px">
+      <div style="font-size:2rem">${s.em}</div>
+      <div style="font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:700;text-align:center;color:var(--white)">${s.title}</div>
+    </div>
+    <div class="sw-card">
+      <div class="s-once">${s.once}</div>
+      <div class="s-text">${s.paras.map(p=>`<p class="s-para">${p}</p>`).join('')}</div>
+      <div class="s-punch">${s.punch}</div>
+    </div>
+    <button class="btn gold" id="nxt" style="margin-top:4px">${nextLabel}</button>`;
+  app.appendChild(d);
+  d.querySelector('#nxt').onclick=()=>{
+    if(isLast)go('final');
+    else go('chin',{ch:S.si,q:0,chAns:[],done:false});
+    // ch = si: story 0 → chin chapter 0, story 1 → chin chapter 1, etc.
+  };
+}
+
+// ── CHAPTER INTRO ────────────────────────────────────────────
+function rChIn(app){
+  const ch=CHAPTERS[S.ch];
+  const pct=Math.round(S.ch/CHAPTERS.length*100);
+  const d=mk('div','sc');
+  d.innerHTML=`
+    <div style="width:100%"><div class="prog"><div class="prog-f" style="width:${pct}%"></div></div></div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:11px;width:100%">
+      <div class="lbl">Chapitre ${ch.id} sur ${CHAPTERS.length}</div>
+      <div style="font-size:2.8rem;margin-top:4px">${ch.icon}</div>
+      <div class="ttl">${ch.title}</div>
+      <div class="rule"></div>
+      <p class="sub">${ch.sub}</p>
+    </div>
+    <button class="btn gold" id="go">C'est parti →</button>`;
+  app.appendChild(d);
+  d.querySelector('#go').onclick=()=>go('q',{q:0,done:false});
+}
+
+// ── QUESTION ─────────────────────────────────────────────────
+function rQ(app){
+  const ch=CHAPTERS[S.ch],q=ch.qs[S.q];
+  const isLast=S.q>=ch.qs.length-1;
+  const pct=Math.round((S.ch+(S.q/ch.qs.length))/CHAPTERS.length*100);
+  const dots=ch.qs.map((_,i)=>{let c='dot';if(i<S.q)c+=S.chAns[i]?' ok':' ko';else if(i===S.q)c+=' cur';return `<div class="${c}"></div>`;}).join('');
+
+  const d=mk('div','sc sc-top');d.style.gap='16px';
+  d.innerHTML=`
+    <div style="width:100%;display:flex;flex-direction:column;gap:10px">
+      <div class="prog"><div class="prog-f" style="width:${pct}%"></div></div>
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <div class="lbl" style="text-align:left;letter-spacing:.08em">Ch. ${ch.id} — ${ch.title}</div>
+        <div style="font-size:.72rem;color:var(--muted)">${S.q+1} / ${ch.qs.length}</div>
+      </div>
+    </div>
+    <div class="dots">${dots}</div>
+    <div class="card"><p class="qt">${q.t}</p></div>
+    <div id="zone" style="width:100%"></div>
+    <div class="att" id="att" style="color:var(--ko)"></div>
+    <button class="btn gold" id="nxt" style="display:none">${isLast?'Voir la suite →':'Question suivante →'}</button>`;
+  app.appendChild(d);
+
+  const zone=d.querySelector('#zone'),nxt=d.querySelector('#nxt'),attEl=d.querySelector('#att');
+  const showNext=()=>{nxt.style.display='flex';attEl.textContent='';setTimeout(()=>nxt.scrollIntoView({behavior:'smooth',block:'nearest'}),130);};
+  const markDone=(ok)=>{S.done=true;S.chAns.push(ok);if(ok)S.total++;showNext();};
+
+  if(q.type==='mcq'){
+    const MAX=q.as.length-1; // max wrong attempts = wrong options count
+    let tries=0;
+    zone.innerHTML=`<div class="ans">${q.as.map((a,i)=>`<button class="ab" data-i="${i}"><div class="al">${'ABCD'[i]}</div><span>${a}</span></button>`).join('')}</div>`;
+    const btns=[...zone.querySelectorAll('.ab')];
+    btns.forEach(btn=>{
+      btn.onclick=()=>{
+        if(S.done)return;
+        const idx=+btn.dataset.i;
+        if(btn.classList.contains('off')&&idx!==q.c)return;
+        if(idx===q.c){
+          btn.classList.add('ok');
+          btns.forEach((b,i)=>{if(i!==q.c)b.classList.add('off');});
+          markDone(true);
+        }else{
+          btn.classList.add('ko','off');
+          tries++;
+          if(tries>=MAX){
+            btns.forEach((b,i)=>{b.classList.add('off');if(i===q.c)b.classList.add('ok');});
+            markDone(false);
+          }else{
+            const left=MAX-tries;
+            attEl.textContent=left===1?'⚠️ Dernier essai !':`${left} essais restants`;
+          }
+        }
+      };
+    });
+  }else{
+    const MAX=3;let tries=0;
+    zone.innerHTML=`<div style="display:flex;flex-direction:column;gap:9px;width:100%">
+      <input class="ti" id="ti" type="text" placeholder="Ta réponse…" autocomplete="off" autocorrect="off" spellcheck="false"/>
+      <button class="btn out" id="sub">Valider →</button>
+    </div>`;
+    const inp=zone.querySelector('#ti'),sub=zone.querySelector('#sub');
+    const validate=()=>{
+      if(S.done||!inp.value.trim())return;
+      const ok=checkTxt(inp.value,q.accept);
+      if(ok){
+        inp.classList.add('ok');inp.disabled=true;sub.style.display='none';
+        markDone(true);
+      }else{
+        tries++;
+        inp.classList.add('ko');
+        if(tries>=MAX){
+          inp.disabled=true;sub.style.display='none';
+          const rv=mk('div');rv.style.cssText='font-size:.8rem;color:var(--ko);text-align:center;margin-top:2px';
+          rv.textContent=`Réponse : ${q.accept[0]}`;
+          zone.querySelector('div').appendChild(rv);
+          markDone(false);
+        }else{
+          const left=MAX-tries;
+          attEl.textContent=left===1?'⚠️ Dernier essai !':left+' essais restants';
+          setTimeout(()=>{inp.classList.remove('ko');inp.value='';},700);
+        }
+      }
+    };
+    sub.onclick=validate;inp.addEventListener('keydown',e=>{if(e.key==='Enter')validate();});
+    setTimeout(()=>inp.focus(),350);
+  }
+
+  nxt.onclick=()=>{
+    if(isLast)go('story',{si:S.ch+1});
+    else go('q',{q:S.q+1,done:false});
+  };
+}
+
+// ── FINAL ────────────────────────────────────────────────────
+function rFinal(app){
+  const totQ=CHAPTERS.reduce((a,c)=>a+c.qs.length,0);
+  const d=mk('div','sc sc-top');d.style.gap='22px';
+  d.innerHTML=`
+    <div style="display:flex;flex-direction:column;align-items:center;gap:10px">
+      <div style="font-size:2.4rem">🎂</div>
+      <div class="ttl">18 ans.</div>
+      <div class="rule"></div>
+      <div class="badge">Score final : ${S.total} / ${totQ}</div>
+    </div>
+    <div class="letter">${LETTER}</div>
+    <div style="text-align:center"><div style="font-size:.67rem;color:var(--muted)">Fait avec beaucoup d'amour (et quelques tickets de bus)</div></div>
+    <button class="btn out" id="re" style="margin-bottom:24px">↺ Rejouer depuis le début</button>`;
+  app.appendChild(d);
+  d.querySelector('#re').onclick=()=>{S={screen:'intro',si:0,ch:0,q:0,chAns:[],total:0,done:false};render();};
+}
+
+// ── INIT ─────────────────────────────────────────────────────
+initBg();render();
+</script>
+</body>
+</html>
